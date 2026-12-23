@@ -13,15 +13,25 @@ export const pool = new Pool({
 
 function isRetryableConnectionError(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
+  const code = "code" in error ? String(error.code).toLowerCase() : "";
   const message = error.message.toLowerCase();
-  return (
-    message.includes("terminating connection") ||
-    message.includes("connection terminated") ||
-    message.includes("timeout") ||
-    message.includes("econnreset") ||
-    message.includes("econnrefused") ||
-    message.includes("the database system is starting up")
-  );
+  const haystack = `${code} ${message}`;
+  if (
+    haystack.includes("terminating connection") ||
+    haystack.includes("connection terminated") ||
+    haystack.includes("timeout") ||
+    haystack.includes("timedout") ||
+    haystack.includes("econnreset") ||
+    haystack.includes("econnrefused") ||
+    haystack.includes("etimedout") ||
+    haystack.includes("the database system is starting up")
+  ) {
+    return true;
+  }
+  if ("errors" in error && Array.isArray(error.errors)) {
+    return error.errors.some((inner) => isRetryableConnectionError(inner));
+  }
+  return false;
 }
 
 function delay(ms: number): Promise<void> {
