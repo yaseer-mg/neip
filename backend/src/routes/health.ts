@@ -26,7 +26,16 @@ healthRouter.get("/health/db", async (_req, res) => {
       postgisVersion: result.rows[0]?.postgis_version ?? null,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown database error";
+    let message = "Unknown database error";
+    if (error instanceof Error) {
+      const details =
+        "errors" in error && Array.isArray(error.errors)
+          ? error.errors
+              .map((e) => (e instanceof Error ? e.message : String(e)))
+              .join("; ")
+          : "";
+      message = details || error.message || error.name;
+    }
     res.status(503).json({
       error: { code: "DB_UNAVAILABLE", message },
     });
