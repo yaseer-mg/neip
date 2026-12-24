@@ -70,13 +70,11 @@ summaryRouter.get("/summary", async (_req, res) => {
     `);
     const totalProjects = Number(totalProjectsResult.rows[0]?.count) ?? 0;
 
-    // Simple data status distribution (from state_indicators)
-    const dataStatusesResult = await queryWithRetry(`
-      SELECT data_status, count(*)::int AS count
-      FROM state_indicators
-      GROUP BY data_status
+    // Data status array (distinct values)
+    const dataStatusResult = await queryWithRetry(`
+      SELECT DISTINCT data_status FROM state_indicators ORDER BY data_status
     `);
-    const dataStatus = dataStatusesResult.rows.map((r: any) => ({ [r.data_status]: r.count })).reduce((acc, cur) => ({ ...acc, ...cur }), {});
+    const dataStatus = dataStatusResult.rows.map((r: any) => r.data_status);
 
     const summary = {
       year: 2025, // only year 2025 exists
@@ -86,7 +84,7 @@ summaryRouter.get("/summary", async (_req, res) => {
         populationWeightedAverage: populationWeightedAverage.toFixed(1),
         highest,
         lowest,
-        statesBelow50: statesBelow50,
+        statesBelow50,
       },
       totalMiniGridSites,
       totalProjects,
