@@ -2,7 +2,8 @@ import type { HealthResponse } from "../types/api";
 
 // Use the current origin by default. Vite proxies /api to the local backend in
 // development, and a deployed frontend can use VITE_API_URL for a separate API.
-export const apiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+const configuredApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "");
+export const apiUrl = configuredApiUrl || (import.meta.env.PROD ? "https://neip-qg6i.onrender.com" : "");
 
 export type RequestOptions = {
   timeoutMs?: number;

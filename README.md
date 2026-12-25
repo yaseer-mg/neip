@@ -25,7 +25,7 @@ npm run seed:admin --prefix backend
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api` to port 4000. For Vercel, add `VITE_API_URL` in Project Settings → Environment Variables with the public Render API origin, then redeploy. Never leave it pointed at localhost in production.
+Open `http://localhost:5173`. Vite proxies `/api` to port 4000. Production defaults to `https://neip-qg6i.onrender.com`; you may override it with `VITE_API_URL` in Vercel Project Settings.
 
 ## Features
 
