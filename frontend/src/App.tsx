@@ -1,20 +1,45 @@
-import React from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./styles/tokens.css";
 import "./styles/global.css";
-import { FilterProvider } from "../context/FilterContext";
-import { Dashboard } from "./pages/Dashboard";
+import { FilterProvider } from "./context/FilterContext";
+import Dashboard from "./pages/Dashboard";
+import { useApi } from "./hooks/useApi";
+import ServerWaking from "./components/common/ServerWaking";
+import Loading from "./components/common/Loading";
+import ErrorState from "./components/common/ErrorState";
+import type { HealthResponse } from "./types/api";
+import About from "./pages/About";
+import NotFound from "./pages/NotFound";
+import Header from "./components/layout/Header";
+import Footer from "./components/layout/Footer";
+import DemoBanner from "./components/layout/DemoBanner";
 
-const content = (
-  <React.Fragment>
-    <Dashboard />
-  </React.Fragment>
-);
+function App() {
+  const health = useApi<HealthResponse>("/api/health");
+
+  return (
+    <BrowserRouter>
+      <DemoBanner />
+      <Header />
+      <div className="api-status">
+        {health.waking && <ServerWaking />}
+        {health.loading && !health.waking && <Loading />}
+        {health.error && <ErrorState message={health.error.message} onRetry={health.retry} />}
+        {health.data && <span role="status">API: {health.data.status}</span>}
+      </div>
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/about" element={<About />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      <Footer />
+    </BrowserRouter>
+  );
+}
 
 const root = document.getElementById("root");
 if (root) {
   const r = createRoot(root);
-  r.render(
-    <FilterProvider>{content}</FilterProvider>
-  );
+  r.render(<FilterProvider><App /></FilterProvider>);
 }

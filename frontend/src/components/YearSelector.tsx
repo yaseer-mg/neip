@@ -2,9 +2,7 @@ import React from "react";
 import { useFilterContext } from "../context/FilterContext";
 
 export const YearSelector: React.FC = () => {
-  const { year, setYear } = useFilterContext();
-
-  const years = [2020, 2021, 2022, 2023, 2024, 2025];
+  const { year, setYear, years, metadataLoading } = useFilterContext();
 
   return (
     <div style={{ margin: "1rem 0" }}>
@@ -20,6 +18,7 @@ export const YearSelector: React.FC = () => {
           </option>
         ))}
       </select>
+      {metadataLoading && <small>Loading available years…</small>}
     </div>
   );
 };

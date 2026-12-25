@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState } from "react";
+import { useApi } from "../hooks/useApi";
+import type { MetaResponse } from "../types/api";
 
 export type FilterContextType = {
   metric: string;
@@ -7,6 +9,15 @@ export type FilterContextType = {
   searchText: string;
   accessRange: [number, number];
   compareList: string[];
+  setMetric: (metric: string) => void;
+  setYear: (year: number) => void;
+  setSelectedStateCode: (code: string) => void;
+  setSearchText: (text: string) => void;
+  setAccessRange: (range: [number, number]) => void;
+  setCompareList: (codes: string[]) => void;
+  metrics: MetaResponse["metrics"];
+  years: number[];
+  metadataLoading: boolean;
 };
 
 export const FilterContext = createContext<FilterContextType | undefined>(undefined);
@@ -24,10 +35,14 @@ export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [searchText, setSearchText] = useState<string>("");
   const [accessRange, setAccessRange] = useState<[number, number]>([0, 100]);
   const [compareList, setCompareList] = useState<string[]>([]);
+  const metadata = useApi<MetaResponse>("/api/meta");
 
   return (
     <FilterContext.Provider
-      value={{ metric, year, selectedStateCode, searchText, accessRange, compareList }}
+      value={{ metric, year, selectedStateCode, searchText, accessRange, compareList,
+        setMetric, setYear, setSelectedStateCode, setSearchText, setAccessRange, setCompareList,
+        metrics: metadata.data?.metrics ?? [], years: metadata.data?.years ?? [],
+        metadataLoading: metadata.loading }}
     >
       {children}
     </FilterContext.Provider>

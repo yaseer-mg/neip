@@ -1,1 +1,15 @@
-export default function Header() { return <header>Header</header>; };
+import { NavLink } from "react-router-dom";
+
+export default function Header() {
+  return (
+    <header className="site-header">
+      <div className="site-header-inner">
+        <NavLink className="brand" to="/" aria-label="NEIP dashboard">NEIP</NavLink>
+        <nav aria-label="Main navigation">
+          <NavLink to="/">Dashboard</NavLink>
+          <NavLink to="/about">About</NavLink>
+        </nav>
+      </div>
+    </header>
+  );
+}

@@ -1,16 +1,23 @@
 import { Router } from "express";
 import { queryWithRetry } from "../db/pool.js";
+import { getLatestYear } from "../services/queries.js";
 
 export const summaryRouter = Router();
 
-summaryRouter.get("/summary", async (_req, res) => {
+summaryRouter.get("/summary", async (req, res) => {
   try {
+    const year = req.query.year === undefined ? await getLatestYear() : Number(req.query.year);
+    if (!Number.isInteger(year)) {
+      res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "year must be an integer" } });
+      return;
+    }
     // Simple average of electricity_access_pct across all states
     const simpleResult = await queryWithRetry(`
       SELECT avg(i.electricity_access_pct::float8) AS simple_average
       FROM state_indicators i
       JOIN states s ON s.id = i.state_id
-    `);
+      WHERE i.reporting_year = $1
+    `, [year]);
     const simpleAverage = Number(simpleResult.rows[0]?.simple_average) || 0;
 
     // Population-weighted average
@@ -18,7 +25,8 @@ summaryRouter.get("/summary", async (_req, res) => {
       SELECT sum(i.electricity_access_pct::float8 * i.population_millions::float8) / nullif(sum(i.population_millions::float8), 0) AS pop_weighted
       FROM state_indicators i
       JOIN states s ON s.id = i.state_id
-    `);
+      WHERE i.reporting_year = $1
+    `, [year]);
     const populationWeightedAverage = Number(popResult.rows[0]?.pop_weighted) || 0;
 
     // Highest and lowest access states
@@ -26,9 +34,10 @@ summaryRouter.get("/summary", async (_req, res) => {
       SELECT s.code, s.name, i.electricity_access_pct
       FROM state_indicators i
       JOIN states s ON s.id = i.state_id
+      WHERE i.reporting_year = $1
       ORDER BY i.electricity_access_pct DESC
       LIMIT 1
-    `);
+    `, [year]);
     const highest = extremesResult.rows[0] ? {
       state: extremesResult.rows[0].name,
       code: extremesResult.rows[0].code,
@@ -39,9 +48,10 @@ summaryRouter.get("/summary", async (_req, res) => {
       SELECT s.code, s.name, i.electricity_access_pct
       FROM state_indicators i
       JOIN states s ON s.id = i.state_id
+      WHERE i.reporting_year = $1
       ORDER BY i.electricity_access_pct ASC
       LIMIT 1
-    `);
+    `, [year]);
     const lowest = lowestResult.rows[0] ? {
       state: lowestResult.rows[0].name,
       code: lowestResult.rows[0].code,
@@ -53,15 +63,16 @@ summaryRouter.get("/summary", async (_req, res) => {
       SELECT count(*)::int AS count
       FROM state_indicators i
       JOIN states s ON s.id = i.state_id
-      WHERE i.electricity_access_pct < 50
-    `);
+      WHERE i.reporting_year = $1
+        AND i.electricity_access_pct < 50
+    `, [year]);
     const statesBelow50 = below50Result.rows[0]?.count ?? 0;
 
     // Total mini-grid sites
     const miniGridResult = await queryWithRetry(`
       SELECT sum(i.mini_grid_sites::int) AS total
-      FROM state_indicators i
-    `);
+      FROM state_indicators i WHERE i.reporting_year = $1
+    `, [year]);
     const totalMiniGridSites = Number(miniGridResult.rows[0]?.total) ?? 0;
 
     // Total projects
@@ -72,13 +83,13 @@ summaryRouter.get("/summary", async (_req, res) => {
 
     // Data status array (distinct values)
     const dataStatusResult = await queryWithRetry(`
-      SELECT DISTINCT data_status FROM state_indicators ORDER BY data_status
-    `);
+      SELECT DISTINCT data_status FROM state_indicators WHERE reporting_year = $1 ORDER BY data_status
+    `, [year]);
     const dataStatus = dataStatusResult.rows.map((r: any) => r.data_status);
 
     const summary = {
-      year: 2025, // only year 2025 exists
-      stateCount: 37,
+      year,
+      stateCount: Number((await queryWithRetry(`SELECT count(*)::int AS count FROM state_indicators WHERE reporting_year = $1`, [year])).rows[0]?.count ?? 0),
       electricityAccess: {
         simpleAverage: simpleAverage.toFixed(1),
         populationWeightedAverage: populationWeightedAverage.toFixed(1),

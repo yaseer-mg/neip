@@ -2,16 +2,7 @@ import React from "react";
 import { useFilterContext } from "../context/FilterContext";
 
 export const MetricSelector: React.FC = () => {
-  const { metric, setMetric } = useFilterContext();
-  const metrics = [
-    "electricity_access_pct",
-    "grid_supply_reliability_pct",
-    "clean_cooking_access_pct",
-    "mini_grid_sites",
-    "solar_public_facility_projects",
-    "avg_tariff_ngn_kwh",
-    "population_millions",
-  ];
+  const { metric, setMetric, metrics } = useFilterContext();
 
   return (
     <div style={{ margin: "1rem 0" }}>
@@ -22,9 +13,9 @@ export const MetricSelector: React.FC = () => {
         style={{ padding: "0.5rem", fontSize: "1rem" }}
       >
         <option value="">-- Select Metric --</option>
-        {metrics.map((m) => (
-          <option key={m} value={m}>
-            {m.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
+        {metrics.map((item) => (
+          <option key={item.key} value={item.key}>
+            {item.label}
           </option>
         ))}
       </select>

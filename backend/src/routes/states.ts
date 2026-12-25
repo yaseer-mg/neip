@@ -1,16 +1,20 @@
 import { Router } from "express";
 import { queryWithRetry } from "../db/pool.js";
-import { assertMetric } from "../services/queries.js";
+import { getLatestYear } from "../services/queries.js";
 import type { Request, Response } from "express";
 
 export const statesRouter = Router();
 
 statesRouter.get("/", async (req: Request, res: Response) => {
   try {
-    const year = req.query.year ? Number(req.query.year) : undefined;
+    const year = req.query.year === undefined ? await getLatestYear() : Number(req.query.year);
     const q = req.query.q as string | undefined;
-    const min = req.query.min ? Number(req.query.min) : undefined;
-    const max = req.query.max ? Number(req.query.max) : undefined;
+    const min = req.query.min === undefined ? undefined : Number(req.query.min);
+    const max = req.query.max === undefined ? undefined : Number(req.query.max);
+    if (!Number.isInteger(year) || [min, max].some((value) => value !== undefined && !Number.isFinite(value))) {
+      res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "year, min, and max must be valid numbers" } });
+      return;
+    }
 
     const result = await queryWithRetry(`
       SELECT s.code,
@@ -26,7 +30,7 @@ statesRouter.get("/", async (req: Request, res: Response) => {
              i.data_status
       FROM states s
       JOIN state_indicators i ON i.state_id = s.id
-      WHERE s.reporting_year = COALESCE($1, s.reporting_year)
+      WHERE i.reporting_year = $1
     `, [year]);
 
     let items = result.rows;
@@ -53,7 +57,11 @@ statesRouter.get("/", async (req: Request, res: Response) => {
 statesRouter.get("/:code", async (req: Request, res: Response) => {
   try {
     const code = req.params.code;
-    const year = req.query.year ? Number(req.query.year) : undefined;
+    const year = req.query.year === undefined ? await getLatestYear() : Number(req.query.year);
+    if (!Number.isInteger(year)) {
+      res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "year must be an integer" } });
+      return;
+    }
 
     const result = await queryWithRetry(`
       SELECT s.code,
@@ -70,7 +78,7 @@ statesRouter.get("/:code", async (req: Request, res: Response) => {
              (SELECT count(*)::int FROM projects p WHERE p.state_id = s.id) AS project_count
       FROM states s
       JOIN state_indicators i ON i.state_id = s.id
-      WHERE s.code = $1 AND i.reporting_year = COALESCE($2, i.reporting_year)
+      WHERE s.code = $1 AND i.reporting_year = $2
     `, [code, year]);
 
     if (result.rows.length === 0) {
