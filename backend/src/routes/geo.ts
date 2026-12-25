@@ -3,8 +3,13 @@ import { queryWithRetry } from "../db/pool.js";
 
 export const geoRouter = Router();
 
-geoRouter.get("/states", async (_req, res) => {
+geoRouter.get("/states", async (req, res) => {
   try {
+    const year = req.query.year === undefined ? null : Number(req.query.year);
+    if (year !== null && !Number.isInteger(year)) {
+      res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "year must be an integer" } });
+      return;
+    }
     const result = await queryWithRetry(`
       SELECT json_build_object(
         'type', 'FeatureCollection',
@@ -16,6 +21,7 @@ geoRouter.get("/states", async (_req, res) => {
               'code', s.code,
               'name', s.name,
               'data_status', i.data_status,
+              'population_millions', i.population_millions::float8,
               'electricity_access_pct', i.electricity_access_pct,
               'grid_supply_reliability_pct', i.grid_supply_reliability_pct,
               'clean_cooking_access_pct', i.clean_cooking_access_pct,
@@ -26,12 +32,12 @@ geoRouter.get("/states", async (_req, res) => {
           )
         )
       FROM states s
-      LEFT JOIN state_indicators i ON i.state_id = s.id
+      LEFT JOIN state_indicators i ON i.state_id = s.id AND ($1::int IS NULL OR i.reporting_year = $1)
       GROUP BY s.code, s.name, i.data_status,
                i.electricity_access_pct, i.grid_supply_reliability_pct,
                i.clean_cooking_access_pct, i.mini_grid_sites,
                i.solar_public_facility_projects, i.avg_tariff_ngn_kwh
-    `);
+    `, [year]);
     res.json(result.rows[0]?.json_build_object || { type: "FeatureCollection", features: [] });
   } catch (error) {
     console.error("GET /api/geo/states error:", error);

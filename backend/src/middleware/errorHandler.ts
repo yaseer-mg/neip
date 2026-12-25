@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
 import { FileParseError } from "../services/upload/parseFile.js";
+import multer from "multer";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -39,6 +40,11 @@ export function errorHandler(
   }
   if (error instanceof FileParseError) {
     res.status(400).json({ error: { code: error.code, message: error.message } });
+    return;
+  }
+  if (error instanceof multer.MulterError) {
+    const message = error.code === "LIMIT_FILE_SIZE" ? "File exceeds the 5 MB limit" : error.message;
+    res.status(413).json({ error: { code: error.code, message } });
     return;
   }
   console.error(error);

@@ -6,8 +6,9 @@ export const YearSelector: React.FC = () => {
 
   return (
     <div style={{ margin: "1rem 0" }}>
-      <label style={{ fontWeight: "bold", marginBottom: "0.5rem" }}>Year</label>
+      <label htmlFor="year-select" style={{ fontWeight: "bold", marginBottom: "0.5rem" }}>Year</label>
       <select
+        id="year-select"
         value={year}
         onChange={(e) => setYear(Number(e.target.value))}
         style={{ padding: "0.5rem", fontSize: "1rem" }}

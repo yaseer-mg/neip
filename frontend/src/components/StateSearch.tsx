@@ -6,8 +6,9 @@ export const StateSearch: React.FC = () => {
 
   return (
     <div style={{ margin: "1rem 0" }}>
-      <label style={{ fontWeight: "bold", marginBottom: "0.5rem" }}>State Search</label>
+      <label htmlFor="state-search" style={{ fontWeight: "bold", marginBottom: "0.5rem" }}>State Search</label>
       <input
+        id="state-search"
         value={searchText}
         onChange={(e) => setSearchText(e.target.value)}
         placeholder="Search state name..."

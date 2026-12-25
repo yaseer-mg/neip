@@ -82,10 +82,10 @@ summaryRouter.get("/summary", async (req, res) => {
     const totalProjects = Number(totalProjectsResult.rows[0]?.count) ?? 0;
 
     // Data status array (distinct values)
-    const dataStatusResult = await queryWithRetry(`
+    const dataStatusResult = await queryWithRetry<{ data_status: string }>(`
       SELECT DISTINCT data_status FROM state_indicators WHERE reporting_year = $1 ORDER BY data_status
     `, [year]);
-    const dataStatus = dataStatusResult.rows.map((r: any) => r.data_status);
+    const dataStatus = dataStatusResult.rows.map((row) => row.data_status);
 
     const summary = {
       year,

@@ -18,6 +18,7 @@ export type FilterContextType = {
   metrics: MetaResponse["metrics"];
   years: number[];
   metadataLoading: boolean;
+  metadataError: Error | null;
 };
 
 export const FilterContext = createContext<FilterContextType | undefined>(undefined);
@@ -42,7 +43,7 @@ export const FilterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       value={{ metric, year, selectedStateCode, searchText, accessRange, compareList,
         setMetric, setYear, setSelectedStateCode, setSearchText, setAccessRange, setCompareList,
         metrics: metadata.data?.metrics ?? [], years: metadata.data?.years ?? [],
-        metadataLoading: metadata.loading }}
+        metadataLoading: metadata.loading, metadataError: metadata.error }}
     >
       {children}
     </FilterContext.Provider>

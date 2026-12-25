@@ -6,6 +6,7 @@ export type RequestOptions = {
   timeoutMs?: number;
   retries?: number;
   onWaking?: () => void;
+  token?: string;
 };
 
 function wait(ms: number): Promise<void> {
@@ -24,8 +25,16 @@ export async function getJSON<T>(path: string, options: RequestOptions = {}): Pr
       options.onWaking?.();
     }, 4_000);
     try {
-      const response = await fetch(`${apiUrl}${path}`, { signal: controller.signal });
-      if (!response.ok) throw new Error(`API request failed (${response.status})`);
+      const response = await fetch(`${apiUrl}${path}`, { signal: controller.signal, headers: options.token ? { Authorization: `Bearer ${options.token}` } : undefined });
+      if (!response.ok) {
+        if (response.status === 401) throw new Error("Your session has expired. Please sign in again.");
+        if (response.status === 413) throw new Error("The selected file is larger than the 5 MB limit.");
+        if (response.status === 400) {
+          const body = await response.json().catch(() => null) as { error?: { message?: string } } | null;
+          throw new Error(body?.error?.message ?? "The request was not valid.");
+        }
+        throw new Error(`API request failed (${response.status})`);
+      }
       return await response.json() as T;
     } catch (error) {
       lastError = error instanceof DOMException && error.name === "AbortError"
@@ -39,6 +48,12 @@ export async function getJSON<T>(path: string, options: RequestOptions = {}): Pr
     }
   }
   throw lastError ?? new Error("API request failed");
+}
+
+export async function postJSON<T>(path: string, body: unknown, token?: string): Promise<T> {
+  const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+  if (!response.ok) throw new Error(`API request failed (${response.status})`);
+  return response.json() as Promise<T>;
 }
 
 export function getHealth(): Promise<HealthResponse> {

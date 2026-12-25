@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { getJSON, type RequestOptions } from "../api/client";
 
+const cache = new Map<string, unknown>();
+
 export type ApiState<T> = {
   data: T | null;
   error: Error | null;
@@ -20,11 +22,17 @@ export function useApi<T>(path: string, options: RequestOptions = {}): ApiState<
 
   useEffect(() => {
     let active = true;
+    const cached = cache.get(path) as T | undefined;
+    if (cached !== undefined) {
+      setData(cached);
+      setLoading(false);
+      return () => { active = false; };
+    }
     setLoading(true);
     setError(null);
     setWaking(false);
     getJSON<T>(path, { ...options, onWaking: () => active && setWaking(true) })
-      .then((result) => { if (active) setData(result); })
+      .then((result) => { cache.set(path, result); if (active) setData(result); })
       .catch((reason: unknown) => {
         if (active) setError(reason instanceof Error ? reason : new Error("Request failed"));
       })

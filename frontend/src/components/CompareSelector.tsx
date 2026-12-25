@@ -1,5 +1,6 @@
 import { useApi } from "../hooks/useApi";
 import { useFilterContext } from "../context/FilterContext";
+import ErrorState from "./common/ErrorState";
 
 type StateItem = { code: string; name: string };
 
@@ -17,6 +18,7 @@ export default function CompareSelector() {
         <input type="checkbox" checked={compareList.includes(state.code)} onChange={() => toggle(state.code)} /> {state.name}
       </label>)}
       {states.loading && <small>Loading states…</small>}
+      {states.error && <ErrorState message="State options could not be loaded." onRetry={states.retry} />}
     </fieldset>
   );
 }

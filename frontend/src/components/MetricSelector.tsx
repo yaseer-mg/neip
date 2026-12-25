@@ -6,8 +6,9 @@ export const MetricSelector: React.FC = () => {
 
   return (
     <div style={{ margin: "1rem 0" }}>
-      <label style={{ fontWeight: "bold", marginBottom: "0.5rem" }}>Metric</label>
+      <label htmlFor="metric-select" style={{ fontWeight: "bold", marginBottom: "0.5rem" }}>Metric</label>
       <select
+        id="metric-select"
         value={metric}
         onChange={(e) => setMetric(e.target.value)}
         style={{ padding: "0.5rem", fontSize: "1rem" }}
