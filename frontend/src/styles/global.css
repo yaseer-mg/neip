@@ -11,9 +11,55 @@ html {
 body {
   margin: 0;
   font: var(--font-system);
+  color: #102a43;
+  background: #f4f7fb;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+.site-header { position: sticky; top: 0; z-index: 900; box-shadow: 0 1px 0 rgba(16, 42, 67, .08); }
+.site-header-inner { min-height: 4.25rem; }
+.brand { letter-spacing: -.03em; }
+.site-header nav a { border-bottom: 2px solid transparent; }
+.site-header nav a.active { border-bottom-color: var(--color-4); }
+.api-status { min-height: 1.8rem; }
+main { width: 100%; }
+main[style] > div { max-width: 80rem; margin: 0 auto; }
+main[style] > div > section:first-child {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem 1rem;
+  padding: 1.25rem;
+  border: 1px solid #d9e2ec;
+  border-radius: .75rem;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(16, 42, 67, .05);
+}
+main[style] > div > section:first-child > div,
+main[style] > div > section:first-child > fieldset { margin: 0 !important; }
+main[style] > div > section:first-child > div label,
+main[style] > div > section:first-child > fieldset legend { color: #243b53; font-size: .82rem; font-weight: 700; }
+main[style] > div > section:first-child > div label { display: grid; gap: .4rem; }
+main[style] > div > section:first-child select,
+main[style] > div > section:first-child input[type="text"],
+main[style] > div > section:first-child input:not([type]),
+main[style] > div > section:first-child input[type="number"] {
+  width: 100%; min-height: 2.7rem; padding: .65rem .75rem !important;
+  border: 1px solid #bcccdc; border-radius: .45rem; background: #fff; color: #102a43;
+}
+fieldset { min-width: 0; padding: .75rem; border: 1px solid #d9e2ec; border-radius: .5rem; }
+fieldset legend { padding: 0 .25rem; }
+main[style] > div > section:first-child > fieldset label { font-size: .85rem; }
+main[style] > div > section:first-child > fieldset:last-child { grid-column: 1 / -1; max-height: 8rem; overflow: auto; }
+main[style] h2 { margin-top: 0; color: #102a43; font-size: 1.15rem; }
+main[style] > div > section:not(:first-child),
+.state-detail { background: #fff; box-shadow: 0 5px 18px rgba(16, 42, 67, .04); }
+section[aria-label="Dashboard filters"] + section { margin-top: 0; }
+@media (max-width: 700px) {
+  .site-header-inner { align-items: flex-start; flex-direction: column; gap: .45rem; }
+  .site-header nav { gap: .8rem; }
+  main[style] > div > section:first-child { grid-template-columns: 1fr; }
+  main[style] > div > section:first-child > fieldset:last-child { grid-column: auto; }
 }
 .demo-banner {
   position: sticky;
