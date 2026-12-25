@@ -1,0 +1,41 @@
+/* Colour-blind-safe sequential palette (ColorBrewer YlGnBu 5-class) */
+:root {
+  --color-1: #ffffcc;
+  --color-2: #a1dab4;
+  --color-3: #41b6c4;
+  --color-4: #2c7fb8;
+  --color-5: #253494;
+  --color-on-1: #212121;
+  --color-on-2: #ffffff;
+  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --banner-bg: linear-gradient(135deg, var(--color-5) 0%, var(--color-4) 100%);
+  --banner-color: var(--color-on-2);
+}
+
+/* Demo banner desktop */
+@media (min-width: 1024px) {
+  .demo-banner-desktop {
+    position: sticky;
+    top: 0;
+    background: var(--banner-bg);
+    color: var(--banner-color);
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+    z-index: 100;
+    border-bottom: 1px solid #eee;
+  }
+}
+
+/* Demo banner mobile */
+@media (max-width: 1023px) {
+  .demo-banner-mobile {
+    position: sticky;
+    top: 0;
+    background: var(--banner-bg);
+    color: var(--banner-color);
+    padding: 0.4rem 0.8rem;
+    font-size: 0.7rem;
+    z-index: 100;
+    border-bottom: 1px solid #eee;
+  }
+}

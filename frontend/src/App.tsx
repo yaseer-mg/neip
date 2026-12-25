@@ -1,27 +1,20 @@
-import { useEffect, useState } from "react";
-import { getJSON } from "./api/client";
-import type { HealthResponse } from "./types/api";
+import React from "react";
+import { createRoot } from "react-dom/client";
+import "./styles/tokens.css";
+import "./styles/global.css";
+import { FilterProvider } from "../context/FilterContext";
+import { Dashboard } from "./pages/Dashboard";
 
-function App() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+const content = (
+  <React.Fragment>
+    <Dashboard />
+  </React.Fragment>
+);
 
-  useEffect(() => {
-    getJSON<HealthResponse>("/health")
-      .then(setHealth)
-      .catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : "Unknown error";
-        setError(message);
-      });
-  }, []);
-
-  return (
-    <main style={{ fontFamily: "system-ui, sans-serif", padding: "2rem" }}>
-      <h1>NEIP</h1>
-      <p>Nigeria Energy Intelligence Platform (demo)</p>
-      <p>API: {health ? health.status : error ? `error (${error})` : "loading..."}</p>
-    </main>
+const root = document.getElementById("root");
+if (root) {
+  const r = createRoot(root);
+  r.render(
+    <FilterProvider>{content}</FilterProvider>
   );
 }
-
-export default App;
