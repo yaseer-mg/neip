@@ -1,6 +1,8 @@
 import type { HealthResponse } from "../types/api";
 
-const apiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "http://localhost:4000";
+// Use the current origin by default. Vite proxies /api to the local backend in
+// development, and a deployed frontend can use VITE_API_URL for a separate API.
+const apiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
 
 export type RequestOptions = {
   timeoutMs?: number;
