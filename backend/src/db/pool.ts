@@ -4,8 +4,10 @@ import { config } from "../config.js";
 const { Pool } = pg;
 
 export const pool = new Pool({
-  connectionString: config.databaseUrl,
-  ssl: config.databaseUrl ? { rejectUnauthorized: false } : undefined,
+  // Render deployments may provide the pooled URL or only the direct Neon URL.
+  // Use the pooled connection when available, with the direct URL as fallback.
+  connectionString: config.databaseUrl ?? config.databaseUrlDirect,
+  ssl: config.databaseUrl ?? config.databaseUrlDirect ? { rejectUnauthorized: false } : undefined,
   max: 3,
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 10_000,
