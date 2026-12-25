@@ -1,0 +1,2 @@
+state,state_code,latitude,longitude,population_millions,electricity_access_pct,grid_supply_reliability_pct,clean_cooking_access_pct,mini_grid_sites,solar_public_facility_projects,avg_tariff_ngn_kwh,reporting_year,data_status
+Example State,NG-EX,9.0000,7.0000,1.25,55,70,40,3,2,85,2025,Demo synthetic

@@ -1,0 +1,3 @@
+state,state_code,latitude,longitude,population_millions,electricity_access_pct,grid_supply_reliability_pct,clean_cooking_access_pct,mini_grid_sites,solar_public_facility_projects,avg_tariff_ngn_kwh,reporting_year,data_status
+Unknown State,NG-XX,200,7,-1,140,70,40,-2,2,85,2025,
+Unknown State,NG-XX,200,7,-1,140,70,40,-2,2,85,2025,

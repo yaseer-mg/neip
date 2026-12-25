@@ -1,0 +1,2 @@
+project_id,project_name,state,project_type,status,capacity_kw,beneficiaries_estimate,latitude,longitude,commissioning_year,data_status
+DEMO-001,Example solar project,Example State,Solar mini-grid,Planned,100,500,9.0000,7.0000,2025,Demo synthetic
