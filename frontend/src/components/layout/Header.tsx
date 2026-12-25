@@ -8,6 +8,7 @@ export default function Header() {
         <nav aria-label="Main navigation">
           <NavLink to="/">Dashboard</NavLink>
           <NavLink to="/about">About</NavLink>
+          <NavLink to="/admin/login">Admin</NavLink>
         </nav>
       </div>
     </header>

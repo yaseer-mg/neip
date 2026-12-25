@@ -31,9 +31,10 @@ geoRouter.get("/states", async (req, res) => {
             )
           )
         )
+      )
       FROM states s
       LEFT JOIN state_indicators i ON i.state_id = s.id AND ($1::int IS NULL OR i.reporting_year = $1)
-      GROUP BY s.code, s.name, i.data_status,
+    GROUP BY s.code, s.name, i.data_status, i.population_millions,
                i.electricity_access_pct, i.grid_supply_reliability_pct,
                i.clean_cooking_access_pct, i.mini_grid_sites,
                i.solar_public_facility_projects, i.avg_tariff_ngn_kwh
@@ -66,6 +67,7 @@ geoRouter.get("/projects", async (_req, res) => {
             )
           )
         )
+      )
       FROM projects p
     `);
     res.json(result.rows[0]?.json_build_object || { type: "FeatureCollection", features: [] });
