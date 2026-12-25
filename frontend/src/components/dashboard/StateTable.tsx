@@ -22,7 +22,7 @@ export default function StateTable() {
   if (states.loading) return <Loading />;
   if (states.error) return <ErrorState message="State table could not be loaded." onRetry={states.retry} />;
   if (rows.length === 0) return <EmptyState message="No states match the current filters." />;
-  return <section aria-labelledby="state-table-heading">
+  return <section className="dashboard-card table-card" aria-labelledby="state-table-heading">
     <h2 id="state-table-heading">State data</h2>
     <div className="table-scroll"><table><caption className="sr-only">State indicators for {year}</caption><thead><tr>
       {([["name", "State"], ["electricity_access_pct", "Electricity access"], ["grid_supply_reliability_pct", "Grid reliability"], ["clean_cooking_access_pct", "Clean cooking"]] as const).map(([key, label]) => <th key={key} scope="col"><button type="button" onClick={() => sortBy(key)}>{label}{sortKey === key ? (ascending ? " ↑" : " ↓") : ""}</button></th>)}

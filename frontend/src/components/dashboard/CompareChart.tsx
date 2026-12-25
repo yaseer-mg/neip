@@ -26,9 +26,9 @@ export default function CompareChart() {
 
   if (states.loading) return <Loading />;
   if (states.error) return <ErrorState message="Comparison data could not be loaded." onRetry={states.retry} />;
-  if (selected.length === 0) return <section aria-labelledby="compare-heading"><h2 id="compare-heading">Compare states</h2><EmptyState message="Select one or more states above to compare their percentage indicators." /></section>;
+  if (selected.length === 0) return <section className="dashboard-card compare-card" aria-labelledby="compare-heading"><h2 id="compare-heading">Compare states</h2><EmptyState message="Select one or more states above to compare their percentage indicators." /></section>;
 
-  return <section aria-labelledby="compare-heading">
+  return <section className="dashboard-card compare-card" aria-labelledby="compare-heading">
     <h2 id="compare-heading">Compare states ({year})</h2>
     <div style={{ width: "100%", height: 360 }}>
       <ResponsiveContainer>

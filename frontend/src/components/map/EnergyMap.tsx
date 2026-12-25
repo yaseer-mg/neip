@@ -39,8 +39,8 @@ export default function EnergyMap() {
   if (states.loading) return <Loading />;
   if (states.error) return <ErrorState message="Map data could not be loaded." onRetry={states.retry} />;
   return (
-    <section aria-labelledby="map-heading">
-      <h2 id="map-heading">Nigeria energy access map</h2>
+    <section className="map-card" aria-labelledby="map-heading">
+      <div className="map-card-heading"><div><span className="eyebrow">Geographic view</span><h2 id="map-heading">Nigeria energy access map</h2></div><span className="map-count">{features.length} states</span></div>
       <div className="energy-map" role="region" aria-label="OpenStreetMap map of Nigeria">
         <MapContainer center={[9.08, 8.68]} zoom={6} scrollWheelZoom className="leaflet-map">
           <TileLayer
@@ -55,6 +55,7 @@ export default function EnergyMap() {
               <Popup><strong>{feature.properties.name}</strong><br />{metric}: {numericValue ?? "No data"}<br />Status: {feature.properties.data_status}</Popup>
             </CircleMarker>;
           })}
+          {features.length === 0 && <div className="map-empty">No state locations are available for this year.</div>}
         </MapContainer>
         <MapLegend />
       </div>
