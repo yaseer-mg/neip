@@ -11,6 +11,7 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default("8h"),
   ADMIN_EMAIL: z.string().optional(),
   ADMIN_PASSWORD: z.string().optional(),
+  SEED_ADMIN_ON_START: z.enum(["true", "false"]).default("false"),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -41,4 +42,5 @@ export const config = {
   jwtExpiresIn: env.JWT_EXPIRES_IN,
   adminEmail: env.ADMIN_EMAIL,
   adminPassword: env.ADMIN_PASSWORD,
+  seedAdminOnStart: env.SEED_ADMIN_ON_START === "true",
 };
