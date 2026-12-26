@@ -44,8 +44,9 @@ export default function EnergyMap() {
       <div className="energy-map" role="region" aria-label="OpenStreetMap map of Nigeria">
         <MapContainer center={[9.08, 8.68]} zoom={6} scrollWheelZoom className="leaflet-map">
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; CARTO'
+            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+            subdomains="abcd"
           />
           {features.map((feature) => {
             const [longitude, latitude] = feature.geometry.coordinates;
